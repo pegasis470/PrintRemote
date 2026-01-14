@@ -94,3 +94,21 @@ input[type="file"].form-control {
         font-size: 1.5rem;
     }
 }
+.btn-success {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    border: none;
+    box-shadow: 0 4px 10px rgba(40, 167, 69, 0.35);
+}
+
+.btn-success:hover {
+    box-shadow: 0 6px 14px rgba(40, 167, 69, 0.45);
+}
+
+.btn-outline-danger {
+    border-radius: 8px;
+}
+
+.btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: #fff;
+}
