@@ -1,51 +1,36 @@
-from pathlib import Path
 import os
-from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import InstalledAppFlow
-from google.auth.transport.requests import Request
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaFileUpload
 
-SCOPES = ['https://www.googleapis.com/auth/drive.file']
+def ensure_directory_exists(directory_path = "prints") -> bool:
+    """Ensure that the specified directory exists. Create it if it does not exist.
 
-
-def _get_drive_service(credentials_path: str = 'credentials.json', token_path: str = 'token.json'):
-    creds = None
-    token_file = Path(token_path)
-    if token_file.exists():
-        creds = Credentials.from_authorized_user_file(token_path, SCOPES)
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            if not Path(credentials_path).exists():
-                raise FileNotFoundError(f"OAuth client credentials not found: {credentials_path}")
-            flow = InstalledAppFlow.from_client_secrets_file(credentials_path, SCOPES)
-            creds = flow.run_local_server(port=0)
-        with open(token_path, 'w') as f:
-            f.write(creds.to_json())
-    return build('drive', 'v3', credentials=creds)
-
-
-def upload_pdf_to_drive(file_path: str, folder_id: str = None,
-                        credentials_path: str = 'credentials.json', token_path: str = 'token.json'):
+    Args:
+        directory_path (str): The path of the directory to check or create.
     """
-    Upload a PDF to Google Drive.
+    if not os.path.exists(directory_path):
+        os.makedirs(directory_path)     
+        print(f"Directory created: {directory_path}")
+        return True
+    else:
+        print(f"Directory already exists: {directory_path}")
+        return True
+    return False
 
-    Returns a dict with at least 'id' (file id) and 'webViewLink' if available.
+def savefile(file, name: str, email: str, directory_path = "prints") -> str:
+    """Save the uploaded file to the specified directory with a unique name.
+
+    Args:
+        file: The uploaded file object.
+        name (str): The name of the user submitting the file.
+        email (str): The email of the user submitting the file.
+        directory_path (str): The path of the directory to save the file in.
+
+    Returns:
+        str: The path where the file was saved.
     """
-    p = Path(file_path)
-    if not p.exists():
-        raise FileNotFoundError(f"File not found: {file_path}")
-    if p.suffix.lower() != '.pdf':
-        raise ValueError("Only PDF files are supported")
-
-    service = _get_drive_service(credentials_path, token_path)
-
-    metadata = {'name': p.name}
-    if folder_id:
-        metadata['parents'] = [folder_id]
-
-    media = MediaFileUpload(str(p), mimetype='application/pdf', resumable=True)
-    created = service.files().create(body=metadata, media_body=media, fields='id,webViewLink').execute()
-    return created
+    ensure_directory_exists(directory_path)
+    filename = file.filename
+    unique_filename = f"{name}_{email}_{filename}"
+    save_path = os.path.join(directory_path, unique_filename)
+    file.save(save_path)
+    print(f"File saved to: {save_path}")
+    return save_path
