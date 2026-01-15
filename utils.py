@@ -1,34 +1,31 @@
+from email import encoders
+from email.mime.base import MIMEBase
+from email.mime.multipart import MIMEMultipart
 import os
+import smtplib
+from email.mime.text import MIMEText
+from dotenv import load_dotenv
+load_dotenv()
+
+sender_email = os.getenv("SENDER_EMAIL")
+sender_password = os.getenv("SENDER_PASSWORD")
+
 
 def ensure_directory_exists(directory_path = "prints") -> bool:
     """Ensure that the specified directory exists. Create it if it does not exist.
-
     Args:
         directory_path (str): The path of the directory to check or create.
     """
-    if not os.path.exists("Users.csv"):
-        print("Creating Users.csv file")
-        file=open("Users.csv","w") 
-        file.write("Name,Email,Password,IsAdmin\n")
-        file.close()
-    else:
-        print("Users.csv file already exists")
-        pass    
-    
     if not os.path.exists("Requests.csv"):
-        print("Creating Requests.csv file")
-        file=open("Requests.csv","w") 
+        file=open("Requests.csv","w")
         file.write("Name,Email,Filename,FilePath,unique_filename\n")
         file.close()
     else:
-        print("Requests.csv file already exists")
         pass
     if not os.path.exists(directory_path):
         os.makedirs(directory_path)
-        print(f"Directory created: {directory_path}")
         return True
     else:
-        print(f"Directory already exists: {directory_path}")
         return True
     return False
 
@@ -78,3 +75,85 @@ def get_requests() -> list:
                 "unique_filename": unique_filename
             })
     return requests     
+
+def send_email(unique_filename: str,status:str) -> None:
+    recipient_email = None
+
+    with open("Requests.csv", "r") as file:
+        lines = file.readlines()[1:]
+        for line in lines:
+            name, user_email, fname, fpath, unique_fname = line.strip().split(",")
+            if unique_fname == unique_filename:
+                recipient_email = user_email
+                break
+
+    if not recipient_email:
+        return
+    if status=="rejected":
+        message_body = f"Dear {name}, \nYour print request for {fname} has been rejected. If you have any questions, please contact support.\n\nBest regards,\nPrintRemote Team"
+    else:
+        message_body = f"Dear {name}, \n\nYour print request for {fname} has been approved, please collect your printed document at your earliest convenience.\n\nBest regards,\nPrintRemote Team"
+    message = MIMEMultipart()
+    message["Subject"] = f"Print Request {status}"
+    message["From"] = sender_email
+    message["To"] = recipient_email
+
+    message.attach(MIMEText(message_body, "plain"))
+
+
+    file_path = os.path.join("prints", unique_filename)
+    with open(file_path, "rb") as f:
+        part = MIMEBase("application", "octet-stream")
+        part.set_payload(f.read())
+
+    encoders.encode_base64(part)
+    part.add_header(
+        "Content-Disposition",
+        f'attachment; filename="{fname}"'
+    )
+
+    message.attach(part)
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        server.login(sender_email, sender_password)
+        server.sendmail(sender_email, recipient_email, message.as_string())
+
+
+
+def approve_request(unique_filename: str) -> None:
+    """send a print command to the printer for the specified file.
+    Args:
+        unique_filename (str): The unique filename of the print request to approve.
+    """
+    # Implement printer command logic here
+    send_email(unique_filename,"approved")
+    os.system(f"lp prints/{unique_filename}") 
+    os.remove(f"prints/{unique_filename}")
+    if not os.path.exists("Requests.csv"):
+        return
+    lines = []
+    with open("Requests.csv", "r") as file:
+        lines = file.readlines()
+    with open("Requests.csv", "w") as file:
+        for line in lines:
+            if unique_filename not in line:
+                file.write(line)
+
+def reject_request(unique_filename: str) -> None:
+    """Reject the specified print request and remove it from the CSV file.
+
+    Args:
+        unique_filename (str): The unique filename of the print request to reject.
+    """
+    send_email(unique_filename,"rejected") 
+    if os.path.exists(f"prints/{unique_filename}"):
+        os.remove(f"prints/{unique_filename}")
+    if not os.path.exists("Requests.csv"):
+        return
+    lines = []
+    with open("Requests.csv", "r") as file:
+        lines = file.readlines()
+    with open("Requests.csv", "w") as file:
+        for line in lines:
+            if unique_filename not in line:
+                file.write(line)

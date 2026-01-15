@@ -95,6 +95,9 @@ input[type="file"].form-control {
     }
 }
 .btn-success {
+    margin-top: 1.2rem;
+    padding: 0.6rem 1.5rem;
+    border-radius: 10px;
     background: linear-gradient(135deg, #28a745, #1e7e34);
     border: none;
     box-shadow: 0 4px 10px rgba(40, 167, 69, 0.35);
@@ -105,10 +108,18 @@ input[type="file"].form-control {
 }
 
 .btn-outline-danger {
+    margin-top: 1.2rem;
+    padding: 0.6rem 1.5rem;
+    border-radius: 10px;
     border-radius: 8px;
 }
 
 .btn-outline-danger:hover {
     background-color: #dc3545;
     color: #fff;
+}
+
+
+.btn-primary:hover {
+    box-shadow: 0 6px 14px rgba(13, 110, 253, 0.45);
 }
