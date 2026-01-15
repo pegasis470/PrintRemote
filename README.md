@@ -103,7 +103,7 @@ Log in using the admin credentials defined in `.env`.
 * Session-based admin login
 * LAN-ready deployment
 * Safe file handling with unique filenames
-* local storage of request metadata and files to avoid downtime
+* Local storage of request metadata and files to avoid downtime
 
 ---
 
