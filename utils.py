@@ -6,6 +6,15 @@ def ensure_directory_exists(directory_path = "prints") -> bool:
     Args:
         directory_path (str): The path of the directory to check or create.
     """
+    if not os.path.exists("Users.csv"):
+        print("Creating Users.csv file")
+        file=open("Users.csv","w") 
+        file.write("Name,Email,Password,IsAdmin\n")
+        file.close()
+    else:
+        print("Users.csv file already exists")
+        pass    
+    
     if not os.path.exists("Requests.csv"):
         print("Creating Requests.csv file")
         file=open("Requests.csv","w") 

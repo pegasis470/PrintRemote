@@ -1,5 +1,8 @@
-# temp folder where files are saved for printing
+# temp folder/files where files are saved for printing and other data
 prints/
+Requests.csv
+Users.csv
+
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
